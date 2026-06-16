@@ -1,0 +1,616 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SnapChill — Wear the cold</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --ice-50:  #e8f6f8;
+    --ice-100: #b8e6ed;
+    --ice-300: #5ac8d8;
+    --ice-500: #1aa3b8;
+    --ice-700: #0d6c7a;
+    --ice-900: #062d33;
+    --slate:   #0f1c1e;
+    --mist:    #f0f7f8;
+    --white:   #ffffff;
+    --body-gray: #3a4e50;
+  }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--slate);
+    color: var(--white);
+    overflow-x: hidden;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* ── NAV ── */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 1.25rem 5vw;
+    background: rgba(15, 28, 30, 0.85);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid rgba(90, 200, 216, 0.1);
+  }
+  .nav-logo {
+    font-family: 'DM Serif Display', serif;
+    font-size: 1.4rem;
+    letter-spacing: -0.02em;
+    color: var(--ice-300);
+  }
+  .nav-links { display: flex; gap: 2rem; list-style: none; }
+  .nav-links a {
+    font-size: 0.85rem;
+    font-weight: 400;
+    color: rgba(255,255,255,0.6);
+    text-decoration: none;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    transition: color 0.2s;
+  }
+  .nav-links a:hover { color: var(--ice-300); }
+  .nav-cta {
+    font-size: 0.85rem;
+    font-weight: 500;
+    color: var(--slate);
+    background: var(--ice-300);
+    padding: 0.5rem 1.25rem;
+    border-radius: 100px;
+    text-decoration: none;
+    transition: background 0.2s;
+  }
+  .nav-cta:hover { background: var(--ice-100); }
+
+  /* ── HERO ── */
+  .hero {
+    min-height: 100vh;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    text-align: center;
+    padding: 8rem 5vw 5rem;
+    position: relative;
+    overflow: hidden;
+  }
+
+  /* frost rings — signature element */
+  .frost-ring {
+    position: absolute;
+    border-radius: 50%;
+    border: 1px solid rgba(90, 200, 216, 0.15);
+    pointer-events: none;
+    animation: pulse 6s ease-in-out infinite;
+  }
+  .frost-ring:nth-child(1) { width: 300px; height: 300px; top: 50%; left: 50%; transform: translate(-50%,-50%); animation-delay: 0s; }
+  .frost-ring:nth-child(2) { width: 520px; height: 520px; top: 50%; left: 50%; transform: translate(-50%,-50%); animation-delay: 1s; }
+  .frost-ring:nth-child(3) { width: 740px; height: 740px; top: 50%; left: 50%; transform: translate(-50%,-50%); animation-delay: 2s; }
+  .frost-ring:nth-child(4) { width: 960px; height: 960px; top: 50%; left: 50%; transform: translate(-50%,-50%); animation-delay: 3s; }
+
+  @keyframes pulse {
+    0%, 100% { opacity: 0.5; transform: translate(-50%,-50%) scale(1); }
+    50% { opacity: 1; transform: translate(-50%,-50%) scale(1.03); }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .frost-ring { animation: none; }
+  }
+
+  .hero-eyebrow {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.75rem;
+    letter-spacing: 0.15em;
+    color: var(--ice-300);
+    text-transform: uppercase;
+    margin-bottom: 1.5rem;
+    position: relative; z-index: 1;
+  }
+
+  .hero-headline {
+    font-family: 'DM Serif Display', serif;
+    font-size: clamp(3.5rem, 9vw, 7.5rem);
+    line-height: 1.0;
+    letter-spacing: -0.03em;
+    margin-bottom: 1.5rem;
+    position: relative; z-index: 1;
+  }
+  .hero-headline em {
+    font-style: italic;
+    color: var(--ice-300);
+  }
+
+  .hero-sub {
+    font-size: clamp(1rem, 2vw, 1.2rem);
+    font-weight: 300;
+    color: rgba(255,255,255,0.65);
+    max-width: 480px;
+    line-height: 1.7;
+    margin-bottom: 2.5rem;
+    position: relative; z-index: 1;
+  }
+
+  .hero-buttons {
+    display: flex; gap: 1rem; flex-wrap: wrap; justify-content: center;
+    position: relative; z-index: 1;
+  }
+  .btn-primary {
+    background: var(--ice-300);
+    color: var(--slate);
+    font-weight: 500;
+    font-size: 0.95rem;
+    padding: 0.85rem 2rem;
+    border-radius: 100px;
+    text-decoration: none;
+    transition: background 0.2s, transform 0.15s;
+  }
+  .btn-primary:hover { background: var(--ice-100); transform: translateY(-1px); }
+  .btn-ghost {
+    border: 1px solid rgba(90,200,216,0.4);
+    color: var(--ice-300);
+    font-size: 0.95rem;
+    padding: 0.85rem 2rem;
+    border-radius: 100px;
+    text-decoration: none;
+    transition: border-color 0.2s, background 0.2s;
+  }
+  .btn-ghost:hover { background: rgba(90,200,216,0.08); border-color: var(--ice-300); }
+
+  .hero-stat-row {
+    display: flex; gap: 3rem; margin-top: 4rem;
+    position: relative; z-index: 1;
+    flex-wrap: wrap; justify-content: center;
+  }
+  .hero-stat { text-align: center; }
+  .stat-num {
+    font-family: 'DM Serif Display', serif;
+    font-size: 2.4rem;
+    color: var(--ice-300);
+    display: block;
+    line-height: 1;
+  }
+  .stat-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.7rem;
+    letter-spacing: 0.1em;
+    color: rgba(255,255,255,0.45);
+    text-transform: uppercase;
+    margin-top: 4px;
+  }
+
+  /* ── SECTION BASE ── */
+  section { padding: 7rem 5vw; }
+  .section-eyebrow {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.72rem;
+    letter-spacing: 0.15em;
+    color: var(--ice-500);
+    text-transform: uppercase;
+    margin-bottom: 1rem;
+  }
+  .section-title {
+    font-family: 'DM Serif Display', serif;
+    font-size: clamp(2rem, 4vw, 3.2rem);
+    letter-spacing: -0.03em;
+    line-height: 1.1;
+    margin-bottom: 1.5rem;
+  }
+
+  /* ── PROBLEM ── */
+  .problem {
+    background: var(--mist);
+    color: var(--slate);
+  }
+  .problem .section-eyebrow { color: var(--ice-700); }
+  .problem .section-title { color: var(--slate); }
+  .problem-body {
+    font-size: 1.1rem;
+    color: var(--body-gray);
+    max-width: 600px;
+    line-height: 1.8;
+  }
+  .problem-layout {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 5rem;
+    align-items: center;
+    max-width: 1100px;
+    margin: 0 auto;
+  }
+  .heat-viz {
+    display: flex; flex-direction: column; gap: 1rem;
+  }
+  .heat-row {
+    display: flex; align-items: center; gap: 1rem;
+  }
+  .heat-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.75rem;
+    color: var(--body-gray);
+    width: 100px;
+    flex-shrink: 0;
+  }
+  .heat-bar-bg {
+    flex: 1; height: 8px;
+    background: #d8eaec;
+    border-radius: 4px;
+    overflow: hidden;
+  }
+  .heat-bar {
+    height: 100%;
+    border-radius: 4px;
+    background: linear-gradient(90deg, var(--ice-300), var(--ice-700));
+    transition: width 1s ease;
+  }
+  .heat-val {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.75rem;
+    color: var(--ice-700);
+    width: 36px;
+    text-align: right;
+  }
+
+  /* ── FEATURES ── */
+  .features { background: var(--slate); }
+  .features-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 1.5rem;
+    margin-top: 3rem;
+    max-width: 1100px;
+    margin-left: auto; margin-right: auto;
+  }
+  .feature-card {
+    background: rgba(90, 200, 216, 0.05);
+    border: 1px solid rgba(90, 200, 216, 0.12);
+    border-radius: 16px;
+    padding: 2rem;
+    transition: border-color 0.2s, background 0.2s;
+  }
+  .feature-card:hover {
+    background: rgba(90, 200, 216, 0.09);
+    border-color: rgba(90, 200, 216, 0.3);
+  }
+  .feature-icon {
+    width: 44px; height: 44px;
+    background: rgba(90,200,216,0.12);
+    border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    margin-bottom: 1.25rem;
+  }
+  .feature-icon svg { width: 22px; height: 22px; stroke: var(--ice-300); fill: none; stroke-width: 1.8; }
+  .feature-title {
+    font-weight: 500; font-size: 1rem;
+    margin-bottom: 0.5rem;
+  }
+  .feature-desc {
+    font-size: 0.9rem; font-weight: 300;
+    color: rgba(255,255,255,0.55);
+    line-height: 1.7;
+  }
+
+  /* ── HOW IT WORKS ── */
+  .how {
+    background: var(--ice-900);
+  }
+  .how-steps {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 0;
+    margin-top: 4rem;
+    max-width: 900px;
+    margin-left: auto; margin-right: auto;
+    position: relative;
+  }
+  .how-steps::before {
+    content: '';
+    position: absolute;
+    top: 28px; left: 60px; right: 60px; height: 1px;
+    background: rgba(90,200,216,0.2);
+    z-index: 0;
+  }
+  .step {
+    text-align: center;
+    padding: 0 1.5rem;
+    position: relative; z-index: 1;
+  }
+  .step-dot {
+    width: 56px; height: 56px;
+    border-radius: 50%;
+    background: var(--ice-900);
+    border: 1px solid var(--ice-500);
+    display: flex; align-items: center; justify-content: center;
+    margin: 0 auto 1.5rem;
+    font-family: 'DM Mono', monospace;
+    font-size: 0.85rem;
+    color: var(--ice-300);
+  }
+  .step-title { font-weight: 500; font-size: 0.95rem; margin-bottom: 0.5rem; }
+  .step-desc { font-size: 0.85rem; font-weight: 300; color: rgba(255,255,255,0.5); line-height: 1.6; }
+
+  /* ── USP ── */
+  .usp {
+    background: var(--mist);
+    color: var(--slate);
+  }
+  .usp .section-eyebrow { color: var(--ice-700); }
+  .usp .section-title { color: var(--slate); max-width: 700px; }
+  .usp-quote {
+    font-family: 'DM Serif Display', serif;
+    font-style: italic;
+    font-size: clamp(1.5rem, 3vw, 2.2rem);
+    color: var(--ice-700);
+    line-height: 1.4;
+    border-left: 3px solid var(--ice-300);
+    padding-left: 2rem;
+    margin: 2.5rem 0;
+    max-width: 750px;
+  }
+  .usp-body {
+    font-size: 1rem;
+    color: var(--body-gray);
+    max-width: 600px;
+    line-height: 1.8;
+  }
+
+  /* ── CTA ── */
+  .cta-section {
+    background: var(--slate);
+    text-align: center;
+    padding: 8rem 5vw;
+  }
+  .cta-section .section-title { color: var(--white); max-width: 600px; margin: 0 auto 1rem; }
+  .cta-sub {
+    font-size: 1rem; font-weight: 300;
+    color: rgba(255,255,255,0.5);
+    margin-bottom: 2.5rem;
+  }
+  .cta-form {
+    display: flex; gap: 0.75rem; justify-content: center; flex-wrap: wrap;
+    max-width: 480px; margin: 0 auto;
+  }
+  .cta-form input {
+    flex: 1; min-width: 220px;
+    background: rgba(255,255,255,0.07);
+    border: 1px solid rgba(90,200,216,0.2);
+    border-radius: 100px;
+    padding: 0.8rem 1.5rem;
+    color: var(--white);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.95rem;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+  .cta-form input::placeholder { color: rgba(255,255,255,0.3); }
+  .cta-form input:focus { border-color: var(--ice-300); }
+
+  /* ── FOOTER ── */
+  footer {
+    padding: 2rem 5vw;
+    border-top: 1px solid rgba(90,200,216,0.1);
+    display: flex; align-items: center; justify-content: space-between;
+    flex-wrap: wrap; gap: 1rem;
+  }
+  .footer-logo {
+    font-family: 'DM Serif Display', serif;
+    font-size: 1.1rem;
+    color: var(--ice-300);
+  }
+  .footer-note {
+    font-size: 0.8rem;
+    color: rgba(255,255,255,0.3);
+  }
+
+  /* ── RESPONSIVE ── */
+  @media (max-width: 700px) {
+    .problem-layout { grid-template-columns: 1fr; gap: 3rem; }
+    .how-steps::before { display: none; }
+    nav .nav-links { display: none; }
+    .hero-stat-row { gap: 2rem; }
+  }
+</style>
+</head>
+<body>
+
+<nav>
+  <span class="nav-logo">SnapChill</span>
+  <ul class="nav-links">
+    <li><a href="#features">Features</a></li>
+    <li><a href="#how">How it works</a></li>
+    <li><a href="#usp">Why us</a></li>
+  </ul>
+  <a href="#waitlist" class="nav-cta">Join waitlist</a>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="frost-ring"></div>
+  <div class="frost-ring"></div>
+  <div class="frost-ring"></div>
+  <div class="frost-ring"></div>
+
+  <p class="hero-eyebrow">Thermoelectric wearable · Est. 2025</p>
+  <h1 class="hero-headline">Wear<br>the <em>cold.</em></h1>
+  <p class="hero-sub">A peel-and-press patch that delivers on-demand cooling directly to your pulse points — silently, discreetly, for up to 8 hours.</p>
+  <div class="hero-buttons">
+    <a href="#waitlist" class="btn-primary">Get early access</a>
+    <a href="#how" class="btn-ghost">See how it works</a>
+  </div>
+
+  <div class="hero-stat-row">
+    <div class="hero-stat">
+      <span class="stat-num">8h</span>
+      <span class="stat-label">battery life</span>
+    </div>
+    <div class="hero-stat">
+      <span class="stat-num">−6°C</span>
+      <span class="stat-label">skin temp drop</span>
+    </div>
+    <div class="hero-stat">
+      <span class="stat-num">9g</span>
+      <span class="stat-label">total weight</span>
+    </div>
+    <div class="hero-stat">
+      <span class="stat-num">0dB</span>
+      <span class="stat-label">completely silent</span>
+    </div>
+  </div>
+</section>
+
+<!-- PROBLEM -->
+<section class="problem" id="problem">
+  <div class="problem-layout">
+    <div>
+      <p class="section-eyebrow">The problem</p>
+      <h2 class="section-title">Portable cooling hasn't evolved in decades.</h2>
+      <p class="problem-body">Fans cool a room. Cold towels go warm in minutes. Air conditioning is fixed infrastructure. None of them fit where you actually are — in a meeting, on a commute, lying awake at 3am. Your body already knows the answer: cool the wrist, the neck, the temples, and your whole perceived temperature drops fast. We built the tool that does exactly that.</p>
+    </div>
+    <div class="heat-viz" aria-label="Comparison of cooling method effectiveness">
+      <div class="heat-row">
+        <span class="heat-label">Desk fan</span>
+        <div class="heat-bar-bg"><div class="heat-bar" style="width:30%"></div></div>
+        <span class="heat-val">30%</span>
+      </div>
+      <div class="heat-row">
+        <span class="heat-label">Cold towel</span>
+        <div class="heat-bar-bg"><div class="heat-bar" style="width:22%"></div></div>
+        <span class="heat-val">22%</span>
+      </div>
+      <div class="heat-row">
+        <span class="heat-label">Room AC</span>
+        <div class="heat-bar-bg"><div class="heat-bar" style="width:55%"></div></div>
+        <span class="heat-val">55%</span>
+      </div>
+      <div class="heat-row">
+        <span class="heat-label">SnapChill</span>
+        <div class="heat-bar-bg"><div class="heat-bar" style="width:91%"></div></div>
+        <span class="heat-val" style="color:#0d6c7a;font-weight:500">91%</span>
+      </div>
+      <p style="font-size:0.7rem;color:#6b8a8d;margin-top:0.5rem;font-family:'DM Mono',monospace">perceived cooling effectiveness · internal study</p>
+    </div>
+  </div>
+</section>
+
+<!-- FEATURES -->
+<section class="features" id="features">
+  <div style="max-width:1100px;margin:0 auto">
+    <p class="section-eyebrow">What's inside</p>
+    <h2 class="section-title">Five things that make it work.</h2>
+    <div class="features-grid">
+
+      <div class="feature-card">
+        <div class="feature-icon">
+          <svg viewBox="0 0 24 24"><path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83"/></svg>
+        </div>
+        <h3 class="feature-title">Peltier thermoelectric chip</h3>
+        <p class="feature-desc">Solid-state cooling with no liquid, no noise, and no moving parts. The same physics used in precision lab equipment — miniaturised to 9 grams.</p>
+      </div>
+
+      <div class="feature-card">
+        <div class="feature-icon">
+          <svg viewBox="0 0 24 24"><rect x="5" y="2" width="14" height="20" rx="2"/><path d="M12 18h.01"/></svg>
+        </div>
+        <h3 class="feature-title">One-press activation</h3>
+        <p class="feature-desc">A micro-press sensor on the patch surface starts your cooling cycle instantly. No app required for the basics — it just works.</p>
+      </div>
+
+      <div class="feature-card">
+        <div class="feature-icon">
+          <svg viewBox="0 0 24 24"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
+        </div>
+        <h3 class="feature-title">Smart scheduling app</h3>
+        <p class="feature-desc">Set cooling cycles, temperature targets, and track your body-heat patterns over time. Available for iOS and Android.</p>
+      </div>
+
+      <div class="feature-card">
+        <div class="feature-icon">
+          <svg viewBox="0 0 24 24"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
+        </div>
+        <h3 class="feature-title">8-hour USB-C battery</h3>
+        <p class="feature-desc">A full workday on a single charge. Recharge in 40 minutes with any USB-C cable you already own.</p>
+      </div>
+
+      <div class="feature-card">
+        <div class="feature-icon">
+          <svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+        </div>
+        <h3 class="feature-title">IP67 waterproof</h3>
+        <p class="feature-desc">Sweat-resistant and fully waterproof. Wear it through a workout, a commute, or a humid summer afternoon without a second thought.</p>
+      </div>
+
+      <div class="feature-card">
+        <div class="feature-icon">
+          <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 8v4l3 3"/></svg>
+        </div>
+        <h3 class="feature-title">Pulse-point targeting</h3>
+        <p class="feature-desc">Designed for the neck and wrist — where blood vessels run closest to the surface. Cool the blood, cool the body.</p>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- HOW IT WORKS -->
+<section class="how" id="how">
+  <div style="max-width:1100px;margin:0 auto;text-align:center">
+    <p class="section-eyebrow">How it works</p>
+    <h2 class="section-title">Cold in four steps.</h2>
+    <div class="how-steps">
+      <div class="step">
+        <div class="step-dot">01</div>
+        <h3 class="step-title">Peel</h3>
+        <p class="step-desc">Remove the adhesive backing and press the patch onto your neck or wrist.</p>
+      </div>
+      <div class="step">
+        <div class="step-dot">02</div>
+        <h3 class="step-title">Press</h3>
+        <p class="step-desc">Single press activates the Peltier element. Cooling begins within three seconds.</p>
+      </div>
+      <div class="step">
+        <div class="step-dot">03</div>
+        <h3 class="step-title">Cool</h3>
+        <p class="step-desc">Skin temperature at the patch drops up to 6°C, reducing perceived body heat fast.</p>
+      </div>
+      <div class="step">
+        <div class="step-dot">04</div>
+        <h3 class="step-title">Recharge</h3>
+        <p class="step-desc">Plug in via USB-C. 40 minutes back to full. Ready for tomorrow.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- USP -->
+<section class="usp" id="usp">
+  <div style="max-width:1100px;margin:0 auto">
+    <p class="section-eyebrow">Why SnapChill</p>
+    <h2 class="section-title">The only cooling that moves with you.</h2>
+    <blockquote class="usp-quote">"Unlike fans or cooling towels, SnapChill targets pulse points directly — without affecting anyone around you."</blockquote>
+    <p class="usp-body">Every other cooling solution is either fixed (AC), communal (fans), or temporary (cold towels). SnapChill is the first wearable that combines precision thermoelectric cooling with biofeedback scheduling, making personalised temperature control genuinely pocket-sized. Whether you're managing hot flashes, running a marathon, or surviving a packed train in July — it works where you are.</p>
+  </div>
+</section>
+
+<!-- CTA -->
+<section class="cta-section" id="waitlist">
+  <p class="section-eyebrow" style="color:var(--ice-500)">Early access</p>
+  <h2 class="section-title">Be first to feel the difference.</h2>
+  <p class="cta-sub">We're launching to a limited beta group. Drop your email and we'll reach out when a patch has your name on it.</p>
+  <div class="cta-form">
+    <input type="email" placeholder="your@email.com" aria-label="Email address">
+    <a href="#" class="btn-primary" style="white-space:nowrap">Notify me</a>
+  </div>
+</section>
+
+<footer>
+  <span class="footer-logo">SnapChill</span>
+  <span class="footer-note">© 2025 SnapChill Inc. · All temperatures are indicative.</span>
+</footer>
+
+</body>
+</html>
