@@ -1,0 +1,662 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SnapChill — Wear the cold</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --ice-50:  #e8f6f8;
+    --ice-100: #b8e6ed;
+    --ice-300: #5ac8d8;
+    --ice-500: #1aa3b8;
+    --ice-700: #0d6c7a;
+    --ice-900: #062d33;
+    --slate:   #0f1c1e;
+    --mist:    #f0f7f8;
+    --white:   #ffffff;
+    --body-gray: #3a4e50;
+  }
+  html { scroll-behavior: smooth; }
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--slate);
+    color: var(--white);
+    overflow-x: hidden;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* NAV */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 1.25rem 5vw;
+    background: rgba(15,28,30,0.85);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid rgba(90,200,216,0.1);
+  }
+  .nav-logo { font-family:'DM Serif Display',serif; font-size:1.4rem; letter-spacing:-0.02em; color:var(--ice-300); }
+  .nav-links { display:flex; gap:2rem; list-style:none; }
+  .nav-links a { font-size:.85rem; color:rgba(255,255,255,.6); text-decoration:none; letter-spacing:.05em; text-transform:uppercase; transition:color .2s; }
+  .nav-links a:hover { color:var(--ice-300); }
+  .nav-cta { font-size:.85rem; font-weight:500; color:var(--slate); background:var(--ice-300); padding:.5rem 1.25rem; border-radius:100px; text-decoration:none; transition:background .2s; }
+  .nav-cta:hover { background:var(--ice-100); }
+
+  /* HERO */
+  .hero {
+    min-height: 100vh;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    align-items: center;
+    padding: 8rem 5vw 5rem;
+    position: relative;
+    overflow: hidden;
+    gap: 2rem;
+  }
+  .hero-text { position:relative; z-index:2; }
+  .hero-canvas-wrap {
+    position: relative; z-index: 2;
+    height: 520px;
+    border-radius: 24px;
+    overflow: hidden;
+  }
+  #hero-canvas { width:100%; height:100%; display:block; }
+
+  .hero-eyebrow { font-family:'DM Mono',monospace; font-size:.75rem; letter-spacing:.15em; color:var(--ice-300); text-transform:uppercase; margin-bottom:1.5rem; }
+  .hero-headline { font-family:'DM Serif Display',serif; font-size:clamp(3rem,6vw,6rem); line-height:1; letter-spacing:-.03em; margin-bottom:1.5rem; }
+  .hero-headline em { font-style:italic; color:var(--ice-300); }
+  .hero-sub { font-size:1.05rem; font-weight:300; color:rgba(255,255,255,.65); max-width:440px; line-height:1.7; margin-bottom:2.5rem; }
+  .hero-buttons { display:flex; gap:1rem; flex-wrap:wrap; }
+  .btn-primary { background:var(--ice-300); color:var(--slate); font-weight:500; font-size:.95rem; padding:.85rem 2rem; border-radius:100px; text-decoration:none; transition:background .2s,transform .15s; }
+  .btn-primary:hover { background:var(--ice-100); transform:translateY(-1px); }
+  .btn-ghost { border:1px solid rgba(90,200,216,.4); color:var(--ice-300); font-size:.95rem; padding:.85rem 2rem; border-radius:100px; text-decoration:none; transition:border-color .2s,background .2s; }
+  .btn-ghost:hover { background:rgba(90,200,216,.08); border-color:var(--ice-300); }
+  .hero-stat-row { display:flex; gap:2.5rem; margin-top:3rem; flex-wrap:wrap; }
+  .hero-stat { text-align:center; }
+  .stat-num { font-family:'DM Serif Display',serif; font-size:2rem; color:var(--ice-300); display:block; line-height:1; }
+  .stat-label { font-family:'DM Mono',monospace; font-size:.68rem; letter-spacing:.1em; color:rgba(255,255,255,.45); text-transform:uppercase; margin-top:4px; }
+
+  /* SECTIONS */
+  section { padding:7rem 5vw; }
+  .section-eyebrow { font-family:'DM Mono',monospace; font-size:.72rem; letter-spacing:.15em; color:var(--ice-500); text-transform:uppercase; margin-bottom:1rem; }
+  .section-title { font-family:'DM Serif Display',serif; font-size:clamp(2rem,4vw,3.2rem); letter-spacing:-.03em; line-height:1.1; margin-bottom:1.5rem; }
+
+  /* PROBLEM */
+  .problem { background:var(--mist); color:var(--slate); }
+  .problem .section-eyebrow { color:var(--ice-700); }
+  .problem .section-title { color:var(--slate); }
+  .problem-body { font-size:1.05rem; color:var(--body-gray); max-width:520px; line-height:1.8; }
+  .problem-layout { display:grid; grid-template-columns:1fr 1fr; gap:4rem; align-items:center; max-width:1100px; margin:0 auto; }
+  .heat-viz { display:flex; flex-direction:column; gap:1rem; }
+  .heat-row { display:flex; align-items:center; gap:1rem; }
+  .heat-label { font-family:'DM Mono',monospace; font-size:.75rem; color:var(--body-gray); width:90px; flex-shrink:0; }
+  .heat-bar-bg { flex:1; height:8px; background:#d8eaec; border-radius:4px; overflow:hidden; }
+  .heat-bar { height:100%; border-radius:4px; background:linear-gradient(90deg,var(--ice-300),var(--ice-700)); }
+  .heat-val { font-family:'DM Mono',monospace; font-size:.75rem; color:var(--ice-700); width:36px; text-align:right; }
+
+  /* 3D CHIP SECTION */
+  .chip-section { background:var(--slate); }
+  .chip-layout { display:grid; grid-template-columns:1fr 1fr; gap:4rem; align-items:center; max-width:1100px; margin:0 auto; }
+  #chip-canvas-wrap { height:420px; border-radius:20px; overflow:hidden; background:rgba(90,200,216,.03); border:1px solid rgba(90,200,216,.1); }
+  #chip-canvas { width:100%; height:100%; display:block; }
+  .chip-text .section-title { color:var(--white); }
+  .chip-specs { margin-top:2rem; display:flex; flex-direction:column; gap:1rem; }
+  .chip-spec { display:flex; align-items:center; gap:1rem; }
+  .chip-spec-dot { width:8px; height:8px; border-radius:50%; background:var(--ice-300); flex-shrink:0; }
+  .chip-spec-text { font-size:.9rem; color:rgba(255,255,255,.65); line-height:1.5; }
+
+  /* FEATURES */
+  .features { background:#081214; }
+  .features-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); gap:1.5rem; margin-top:3rem; max-width:1100px; margin-left:auto; margin-right:auto; }
+  .feature-card { background:rgba(90,200,216,.05); border:1px solid rgba(90,200,216,.12); border-radius:16px; padding:2rem; transition:border-color .2s,background .2s; }
+  .feature-card:hover { background:rgba(90,200,216,.09); border-color:rgba(90,200,216,.3); }
+  .feature-icon { width:44px; height:44px; background:rgba(90,200,216,.12); border-radius:10px; display:flex; align-items:center; justify-content:center; margin-bottom:1.25rem; }
+  .feature-icon svg { width:22px; height:22px; stroke:var(--ice-300); fill:none; stroke-width:1.8; }
+  .feature-title { font-weight:500; font-size:1rem; margin-bottom:.5rem; }
+  .feature-desc { font-size:.9rem; font-weight:300; color:rgba(255,255,255,.55); line-height:1.7; }
+
+  /* HOW */
+  .how { background:var(--ice-900); }
+  .how-layout { display:grid; grid-template-columns:1fr 1fr; gap:4rem; align-items:center; max-width:1100px; margin:0 auto; }
+  #how-canvas-wrap { height:380px; border-radius:20px; overflow:hidden; }
+  #how-canvas { width:100%; height:100%; display:block; }
+  .how-steps { display:flex; flex-direction:column; gap:1.5rem; margin-top:2rem; }
+  .step { display:flex; gap:1.25rem; align-items:flex-start; }
+  .step-dot { width:44px; height:44px; border-radius:50%; background:rgba(90,200,216,.1); border:1px solid var(--ice-500); display:flex; align-items:center; justify-content:center; font-family:'DM Mono',monospace; font-size:.8rem; color:var(--ice-300); flex-shrink:0; }
+  .step-title { font-weight:500; font-size:.95rem; margin-bottom:.3rem; }
+  .step-desc { font-size:.85rem; font-weight:300; color:rgba(255,255,255,.5); line-height:1.6; }
+
+  /* USP */
+  .usp { background:var(--mist); color:var(--slate); }
+  .usp .section-eyebrow { color:var(--ice-700); }
+  .usp .section-title { color:var(--slate); max-width:700px; }
+  .usp-quote { font-family:'DM Serif Display',serif; font-style:italic; font-size:clamp(1.4rem,2.5vw,2rem); color:var(--ice-700); line-height:1.4; border-left:3px solid var(--ice-300); padding-left:2rem; margin:2.5rem 0; max-width:750px; }
+  .usp-body { font-size:1rem; color:var(--body-gray); max-width:600px; line-height:1.8; }
+
+  /* CTA */
+  .cta-section { background:var(--slate); text-align:center; padding:8rem 5vw; }
+  .cta-section .section-title { color:var(--white); max-width:600px; margin:0 auto 1rem; }
+  .cta-sub { font-size:1rem; font-weight:300; color:rgba(255,255,255,.5); margin-bottom:2.5rem; }
+  .cta-form { display:flex; gap:.75rem; justify-content:center; flex-wrap:wrap; max-width:480px; margin:0 auto; }
+  .cta-form input { flex:1; min-width:220px; background:rgba(255,255,255,.07); border:1px solid rgba(90,200,216,.2); border-radius:100px; padding:.8rem 1.5rem; color:var(--white); font-family:'DM Sans',sans-serif; font-size:.95rem; outline:none; transition:border-color .2s; }
+  .cta-form input::placeholder { color:rgba(255,255,255,.3); }
+  .cta-form input:focus { border-color:var(--ice-300); }
+
+  /* FOOTER */
+  footer { padding:2rem 5vw; border-top:1px solid rgba(90,200,216,.1); display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:1rem; }
+  .footer-logo { font-family:'DM Serif Display',serif; font-size:1.1rem; color:var(--ice-300); }
+  .footer-note { font-size:.8rem; color:rgba(255,255,255,.3); }
+
+  @media (max-width:768px) {
+    .hero { grid-template-columns:1fr; }
+    .hero-canvas-wrap { height:300px; }
+    .problem-layout, .chip-layout, .how-layout { grid-template-columns:1fr; }
+    nav .nav-links { display:none; }
+    .hero-stat-row { gap:1.5rem; }
+  }
+  @media (prefers-reduced-motion:reduce) {
+    canvas { display:none; }
+  }
+</style>
+</head>
+<body>
+
+<nav>
+  <span class="nav-logo">SnapChill</span>
+  <ul class="nav-links">
+    <li><a href="#chip">Technology</a></li>
+    <li><a href="#features">Features</a></li>
+    <li><a href="#how">How it works</a></li>
+  </ul>
+  <a href="#waitlist" class="nav-cta">Join waitlist</a>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-text">
+    <p class="hero-eyebrow">Thermoelectric wearable · Est. 2025</p>
+    <h1 class="hero-headline">Wear<br>the <em>cold.</em></h1>
+    <p class="hero-sub">A peel-and-press patch that delivers on-demand cooling directly to your pulse points — silently, discreetly, for up to 8 hours.</p>
+    <div class="hero-buttons">
+      <a href="#waitlist" class="btn-primary">Get early access</a>
+      <a href="#how" class="btn-ghost">See how it works</a>
+    </div>
+    <div class="hero-stat-row">
+      <div class="hero-stat"><span class="stat-num">8h</span><span class="stat-label">battery life</span></div>
+      <div class="hero-stat"><span class="stat-num">−6°C</span><span class="stat-label">skin temp drop</span></div>
+      <div class="hero-stat"><span class="stat-num">9g</span><span class="stat-label">weight</span></div>
+      <div class="hero-stat"><span class="stat-num">0dB</span><span class="stat-label">silent</span></div>
+    </div>
+  </div>
+  <div class="hero-canvas-wrap">
+    <canvas id="hero-canvas"></canvas>
+  </div>
+</section>
+
+<!-- PROBLEM -->
+<section class="problem" id="problem">
+  <div class="problem-layout">
+    <div>
+      <p class="section-eyebrow">The problem</p>
+      <h2 class="section-title">Portable cooling hasn't evolved in decades.</h2>
+      <p class="problem-body">Fans cool a room. Cold towels warm in minutes. AC is fixed. None fit where you actually are. Your body already knows the answer: cool the wrist, the neck, the temples — and your whole perceived temperature drops fast.</p>
+    </div>
+    <div class="heat-viz" aria-label="Comparison of cooling method effectiveness">
+      <div class="heat-row"><span class="heat-label">Desk fan</span><div class="heat-bar-bg"><div class="heat-bar" style="width:30%"></div></div><span class="heat-val">30%</span></div>
+      <div class="heat-row"><span class="heat-label">Cold towel</span><div class="heat-bar-bg"><div class="heat-bar" style="width:22%"></div></div><span class="heat-val">22%</span></div>
+      <div class="heat-row"><span class="heat-label">Room AC</span><div class="heat-bar-bg"><div class="heat-bar" style="width:55%"></div></div><span class="heat-val">55%</span></div>
+      <div class="heat-row"><span class="heat-label">SnapChill</span><div class="heat-bar-bg"><div class="heat-bar" style="width:91%"></div></div><span class="heat-val" style="color:#0d6c7a;font-weight:500">91%</span></div>
+      <p style="font-size:.7rem;color:#6b8a8d;margin-top:.5rem;font-family:'DM Mono',monospace">perceived cooling effectiveness · internal study</p>
+    </div>
+  </div>
+</section>
+
+<!-- 3D CHIP EXPLODER -->
+<section class="chip-section" id="chip">
+  <div class="chip-layout">
+    <div id="chip-canvas-wrap"><canvas id="chip-canvas"></canvas></div>
+    <div class="chip-text">
+      <p class="section-eyebrow">The technology</p>
+      <h2 class="section-title">Solid-state cooling, engineered small.</h2>
+      <p style="font-size:1rem;color:rgba(255,255,255,.6);line-height:1.8;max-width:480px">The Peltier thermoelectric chip moves heat away from your skin using direct current — no refrigerant, no compressor, no noise. Just physics, miniaturised.</p>
+      <div class="chip-specs">
+        <div class="chip-spec"><div class="chip-spec-dot"></div><span class="chip-spec-text">Ceramic top plate draws heat from skin surface</span></div>
+        <div class="chip-spec"><div class="chip-spec-dot"></div><span class="chip-spec-text">Bismuth telluride semiconductor array transfers energy</span></div>
+        <div class="chip-spec"><div class="chip-spec-dot"></div><span class="chip-spec-text">Copper conductors carry current across the junction</span></div>
+        <div class="chip-spec"><div class="chip-spec-dot"></div><span class="chip-spec-text">Ceramic base plate disperses heat outward</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FEATURES -->
+<section class="features" id="features">
+  <div style="max-width:1100px;margin:0 auto">
+    <p class="section-eyebrow">What's inside</p>
+    <h2 class="section-title">Five things that make it work.</h2>
+    <div class="features-grid">
+      <div class="feature-card">
+        <div class="feature-icon"><svg viewBox="0 0 24 24"><path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83"/></svg></div>
+        <h3 class="feature-title">Peltier thermoelectric chip</h3>
+        <p class="feature-desc">Solid-state cooling — no liquid, no noise, no moving parts. Lab equipment physics in 9 grams.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon"><svg viewBox="0 0 24 24"><rect x="5" y="2" width="14" height="20" rx="2"/><path d="M12 18h.01"/></svg></div>
+        <h3 class="feature-title">One-press activation</h3>
+        <p class="feature-desc">Micro-press sensor starts your cooling cycle instantly. No app needed for the basics.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon"><svg viewBox="0 0 24 24"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg></div>
+        <h3 class="feature-title">Smart scheduling app</h3>
+        <p class="feature-desc">Set cycles, temperature targets, and track body-heat patterns. iOS and Android.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon"><svg viewBox="0 0 24 24"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg></div>
+        <h3 class="feature-title">8-hour USB-C battery</h3>
+        <p class="feature-desc">Full workday on one charge. Back to full in 40 minutes with any USB-C cable.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon"><svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg></div>
+        <h3 class="feature-title">IP67 waterproof</h3>
+        <p class="feature-desc">Sweat-resistant and waterproof. Workouts, commutes, humid July afternoons — no problem.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 8v4l3 3"/></svg></div>
+        <h3 class="feature-title">Pulse-point targeting</h3>
+        <p class="feature-desc">Designed for neck and wrist — where blood vessels surface. Cool the blood, cool the body.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- HOW IT WORKS -->
+<section class="how" id="how">
+  <div class="how-layout" style="max-width:1100px;margin:0 auto">
+    <div>
+      <p class="section-eyebrow">How it works</p>
+      <h2 class="section-title" style="color:#fff">Cold in four steps.</h2>
+      <div class="how-steps">
+        <div class="step"><div class="step-dot">01</div><div><h3 class="step-title">Peel</h3><p class="step-desc">Remove the adhesive backing and press the patch to neck or wrist.</p></div></div>
+        <div class="step"><div class="step-dot">02</div><div><h3 class="step-title">Press</h3><p class="step-desc">Single press activates the Peltier element. Cooling in three seconds.</p></div></div>
+        <div class="step"><div class="step-dot">03</div><div><h3 class="step-title">Cool</h3><p class="step-desc">Skin temperature drops up to 6°C, reducing perceived body heat fast.</p></div></div>
+        <div class="step"><div class="step-dot">04</div><div><h3 class="step-title">Recharge</h3><p class="step-desc">Plug in USB-C. 40 minutes to full. Ready for tomorrow.</p></div></div>
+      </div>
+    </div>
+    <div id="how-canvas-wrap"><canvas id="how-canvas"></canvas></div>
+  </div>
+</section>
+
+<!-- USP -->
+<section class="usp" id="usp">
+  <div style="max-width:1100px;margin:0 auto">
+    <p class="section-eyebrow">Why SnapChill</p>
+    <h2 class="section-title">The only cooling that moves with you.</h2>
+    <blockquote class="usp-quote">"Unlike fans or cooling towels, SnapChill targets pulse points directly — without affecting anyone around you."</blockquote>
+    <p class="usp-body">Every other cooling solution is fixed, communal, or temporary. SnapChill is the first wearable that combines precision thermoelectric cooling with biofeedback scheduling — making personalised temperature control genuinely pocket-sized.</p>
+  </div>
+</section>
+
+<!-- CTA -->
+<section class="cta-section" id="waitlist">
+  <p class="section-eyebrow" style="color:var(--ice-500)">Early access</p>
+  <h2 class="section-title">Be first to feel the difference.</h2>
+  <p class="cta-sub">We're launching to a limited beta group. Drop your email and we'll reach out when a patch has your name on it.</p>
+  <div class="cta-form">
+    <input type="email" placeholder="your@email.com" aria-label="Email address">
+    <a href="#" class="btn-primary" style="white-space:nowrap">Notify me</a>
+  </div>
+</section>
+
+<footer>
+  <span class="footer-logo">SnapChill</span>
+  <span class="footer-note">© 2025 SnapChill Inc. · All temperatures are indicative.</span>
+</footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+// ─── HERO: floating device / orb ─────────────────────────────────────────────
+(function(){
+  const canvas = document.getElementById('hero-canvas');
+  const wrap   = canvas.parentElement;
+  const W = wrap.clientWidth, H = wrap.clientHeight;
+  canvas.width = W; canvas.height = H;
+
+  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+  renderer.setSize(W, H);
+
+  const scene  = new THREE.Scene();
+  const camera = new THREE.PerspectiveCamera(45, W/H, 0.1, 100);
+  camera.position.set(0, 0, 5);
+
+  // Ambient + directional lights
+  scene.add(new THREE.AmbientLight(0x1aa3b8, 0.6));
+  const dir = new THREE.DirectionalLight(0x5ac8d8, 2);
+  dir.position.set(3, 4, 5);
+  scene.add(dir);
+  const back = new THREE.DirectionalLight(0x062d33, 1);
+  back.position.set(-3, -2, -3);
+  scene.add(back);
+
+  // Main device: rounded box (simulated via BoxGeometry)
+  const devGeo  = new THREE.BoxGeometry(1.8, 0.28, 2.8, 4, 1, 6);
+  const devMat  = new THREE.MeshPhongMaterial({
+    color: 0x0d2a2e,
+    specular: 0x5ac8d8,
+    shininess: 120,
+    transparent: true,
+    opacity: 0.97
+  });
+  const device = new THREE.Mesh(devGeo, devMat);
+  device.rotation.x = 0.3;
+  scene.add(device);
+
+  // Glowing top plate
+  const topGeo = new THREE.PlaneGeometry(1.6, 2.6);
+  const topMat = new THREE.MeshPhongMaterial({
+    color: 0x1aa3b8,
+    emissive: 0x0a4a52,
+    specular: 0xaaeeff,
+    shininess: 200,
+    transparent: true,
+    opacity: 0.7
+  });
+  const topPlate = new THREE.Mesh(topGeo, topMat);
+  topPlate.position.set(0, 0.145, 0);
+  topPlate.rotation.x = -Math.PI/2 + 0.3;
+  scene.add(topPlate);
+
+  // Grid lines on the plate
+  const gridMat = new THREE.LineBasicMaterial({ color: 0x5ac8d8, transparent: true, opacity: 0.35 });
+  for(let i=-3;i<=3;i++){
+    const g1 = new THREE.BufferGeometry().setFromPoints([
+      new THREE.Vector3(-0.8, 0.15, i*0.4+0.3),
+      new THREE.Vector3( 0.8, 0.15, i*0.4+0.3)
+    ]);
+    const g2 = new THREE.BufferGeometry().setFromPoints([
+      new THREE.Vector3(i*0.27, 0.15, -1.3+0.3),
+      new THREE.Vector3(i*0.27, 0.15,  1.3+0.3)
+    ]);
+    scene.add(new THREE.Line(g1, gridMat));
+    scene.add(new THREE.Line(g2, gridMat));
+  }
+
+  // Floating particles around device
+  const pCount = 120;
+  const pGeo   = new THREE.BufferGeometry();
+  const pPos   = new Float32Array(pCount * 3);
+  const pRadii = new Float32Array(pCount);
+  for(let i=0;i<pCount;i++){
+    pRadii[i] = 2 + Math.random()*1.8;
+    const theta = Math.random()*Math.PI*2;
+    const phi   = (Math.random()-0.5)*Math.PI;
+    pPos[i*3]   = pRadii[i]*Math.cos(theta)*Math.cos(phi);
+    pPos[i*3+1] = pRadii[i]*Math.sin(phi)*0.5;
+    pPos[i*3+2] = pRadii[i]*Math.sin(theta)*Math.cos(phi);
+  }
+  pGeo.setAttribute('position', new THREE.BufferAttribute(pPos, 3));
+  const pMat  = new THREE.PointsMaterial({ color: 0x5ac8d8, size: 0.04, transparent: true, opacity: 0.7 });
+  const particles = new THREE.Points(pGeo, pMat);
+  scene.add(particles);
+
+  // Ring
+  const ringGeo = new THREE.TorusGeometry(2.2, 0.012, 8, 80);
+  const ringMat = new THREE.MeshBasicMaterial({ color: 0x1aa3b8, transparent: true, opacity: 0.25 });
+  const ring = new THREE.Mesh(ringGeo, ringMat);
+  ring.rotation.x = Math.PI/2 - 0.3;
+  scene.add(ring);
+
+  const ring2 = new THREE.Mesh(
+    new THREE.TorusGeometry(1.7, 0.008, 8, 80),
+    new THREE.MeshBasicMaterial({ color: 0x5ac8d8, transparent: true, opacity: 0.15 })
+  );
+  ring2.rotation.x = Math.PI/2 - 0.3;
+  scene.add(ring2);
+
+  let mx=0, my=0;
+  wrap.addEventListener('mousemove', e => {
+    const r = wrap.getBoundingClientRect();
+    mx = ((e.clientX - r.left)/W - 0.5)*2;
+    my = -((e.clientY - r.top)/H - 0.5)*2;
+  });
+
+  let t = 0;
+  function animate(){
+    requestAnimationFrame(animate);
+    t += 0.008;
+    device.rotation.y = mx*0.4 + Math.sin(t*0.7)*0.1;
+    device.rotation.z = my*0.15;
+    device.position.y = Math.sin(t)*0.12;
+    topPlate.rotation.y = device.rotation.y;
+    topPlate.rotation.z = device.rotation.z;
+    topPlate.position.y = 0.145 + device.position.y;
+    particles.rotation.y = t * 0.12;
+    ring.rotation.z  = t * 0.08;
+    ring2.rotation.z = -t * 0.06;
+    renderer.render(scene, camera);
+  }
+  animate();
+})();
+
+// ─── CHIP EXPLODER ────────────────────────────────────────────────────────────
+(function(){
+  const canvas = document.getElementById('chip-canvas');
+  const wrap   = canvas.parentElement;
+  const W = wrap.clientWidth, H = wrap.clientHeight;
+  canvas.width = W; canvas.height = H;
+
+  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+  renderer.setSize(W, H);
+
+  const scene  = new THREE.Scene();
+  const camera = new THREE.PerspectiveCamera(50, W/H, 0.1, 100);
+  camera.position.set(0, 2.5, 5);
+  camera.lookAt(0, 0, 0);
+
+  scene.add(new THREE.AmbientLight(0x5ac8d8, 0.5));
+  const dir = new THREE.DirectionalLight(0xffffff, 1.5);
+  dir.position.set(4, 6, 4);
+  scene.add(dir);
+  const accent = new THREE.DirectionalLight(0x5ac8d8, 1.0);
+  accent.position.set(-3, -1, 2);
+  scene.add(accent);
+
+  // Layer materials
+  const ceramicMat = new THREE.MeshPhongMaterial({ color:0xc8e8ec, specular:0xffffff, shininess:80, transparent:true, opacity:0.9 });
+  const copperMat  = new THREE.MeshPhongMaterial({ color:0xb87333, specular:0xffaa44, shininess:120 });
+  const semMat     = new THREE.MeshPhongMaterial({ color:0x0d2a2e, specular:0x5ac8d8, shininess:200, emissive:0x051a1e });
+  const pcbMat     = new THREE.MeshPhongMaterial({ color:0x1a3a1a, specular:0x224422, shininess:40 });
+
+  // Exploded layers (y offsets animate)
+  const layers = [
+    { geo: new THREE.BoxGeometry(2.2, 0.12, 2.2), mat: ceramicMat, yBase: 0.6,  label:'Top ceramic plate' },
+    { geo: new THREE.BoxGeometry(2.0, 0.08, 2.0), mat: copperMat,  yBase: 0.2,  label:'Copper conductor' },
+    { geo: new THREE.BoxGeometry(1.8, 0.3,  1.8), mat: semMat,     yBase: -0.2, label:'BiTe semiconductor' },
+    { geo: new THREE.BoxGeometry(2.0, 0.08, 2.0), mat: copperMat,  yBase: -0.6, label:'Copper conductor' },
+    { geo: new THREE.BoxGeometry(2.2, 0.12, 2.2), mat: ceramicMat, yBase: -1.0, label:'Base ceramic plate' },
+  ];
+
+  const meshes = layers.map(l => {
+    const m = new THREE.Mesh(l.geo, l.mat);
+    m.position.y = l.yBase;
+    scene.add(m);
+
+    // Wireframe edge
+    const edges = new THREE.EdgesGeometry(l.geo);
+    const line  = new THREE.LineSegments(edges, new THREE.LineBasicMaterial({ color:0x5ac8d8, transparent:true, opacity:0.3 }));
+    line.position.y = l.yBase;
+    scene.add(line);
+    return { mesh: m, line, yBase: l.yBase };
+  });
+
+  // Semiconductor pillars
+  for(let x=-2;x<=2;x++){
+    for(let z=-2;z<=2;z++){
+      const pillar = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.07, 0.07, 0.3, 6),
+        new THREE.MeshPhongMaterial({ color:0x5ac8d8, emissive:0x0a3a40 })
+      );
+      pillar.position.set(x*0.38, -0.2, z*0.38);
+      scene.add(pillar);
+    }
+  }
+
+  let mx=0, my=0;
+  wrap.addEventListener('mousemove', e => {
+    const r = wrap.getBoundingClientRect();
+    mx = (e.clientX - r.left)/W - 0.5;
+    my = (e.clientY - r.top)/H - 0.5;
+  });
+
+  let t = 0;
+  function animate(){
+    requestAnimationFrame(animate);
+    t += 0.006;
+
+    // Breathe explode
+    const explode = (Math.sin(t*0.5)+1)*0.5 * 0.5;
+    const offsets = [1.2, 0.5, 0, -0.5, -1.2];
+    meshes.forEach((item, i) => {
+      const y = item.yBase + offsets[i]*explode;
+      item.mesh.position.y = y;
+      item.line.position.y = y;
+    });
+
+    // Slow auto-rotate + mouse
+    const group_ry = t*0.2 + mx*1.2;
+    const group_rx = -0.4 + my*0.5;
+    meshes.forEach(item => {
+      item.mesh.rotation.y = group_ry;
+      item.mesh.rotation.x = group_rx;
+      item.line.rotation.y = group_ry;
+      item.line.rotation.x = group_rx;
+    });
+    scene.children.forEach(c => {
+      if(c.type === 'Mesh' && c.geometry && c.geometry.type === 'CylinderGeometry'){
+        c.rotation.y = group_ry;
+        c.rotation.x = group_rx;
+      }
+    });
+
+    renderer.render(scene, camera);
+  }
+  animate();
+})();
+
+// ─── HOW IT WORKS: temperature particle field ─────────────────────────────────
+(function(){
+  const canvas = document.getElementById('how-canvas');
+  const wrap   = canvas.parentElement;
+  const W = wrap.clientWidth, H = wrap.clientHeight;
+  canvas.width = W; canvas.height = H;
+
+  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+  renderer.setSize(W, H);
+
+  const scene  = new THREE.Scene();
+  const camera = new THREE.PerspectiveCamera(60, W/H, 0.1, 100);
+  camera.position.set(0, 0, 4);
+
+  scene.add(new THREE.AmbientLight(0xffffff, 0.3));
+
+  // Wrist silhouette: cylinder
+  const wristGeo = new THREE.CylinderGeometry(0.6, 0.55, 2.5, 32);
+  const wristMat = new THREE.MeshPhongMaterial({
+    color: 0xd4a97a,
+    specular: 0x332211,
+    shininess: 30,
+    transparent: true, opacity: 0.85
+  });
+  const wrist = new THREE.Mesh(wristGeo, wristMat);
+  wrist.rotation.z = Math.PI/2;
+  scene.add(wrist);
+
+  // Patch on wrist
+  const patchGeo = new THREE.BoxGeometry(0.9, 0.08, 0.7);
+  const patchMat = new THREE.MeshPhongMaterial({ color:0x1aa3b8, specular:0x5ac8d8, shininess:160, emissive:0x062d33 });
+  const patch = new THREE.Mesh(patchGeo, patchMat);
+  patch.position.set(0, 0.64, 0);
+  scene.add(patch);
+
+  // Heat particles streaming away
+  const hCount = 200;
+  const hGeo   = new THREE.BufferGeometry();
+  const hPos   = new Float32Array(hCount * 3);
+  const hVel   = [];
+  for(let i=0;i<hCount;i++){
+    hPos[i*3]   = (Math.random()-0.5)*0.6;
+    hPos[i*3+1] = 0.65 + Math.random()*2;
+    hPos[i*3+2] = (Math.random()-0.5)*0.5;
+    hVel.push({ vx:(Math.random()-.5)*0.01, vy:0.012+Math.random()*0.008, vz:(Math.random()-.5)*0.008, life:Math.random() });
+  }
+  hGeo.setAttribute('position', new THREE.BufferAttribute(hPos,3));
+  const hMat = new THREE.PointsMaterial({ color:0xff6633, size:0.04, transparent:true, opacity:0.6 });
+  const heatPts = new THREE.Points(hGeo, hMat);
+  scene.add(heatPts);
+
+  // Cold (blue) particles staying on patch
+  const cCount = 80;
+  const cGeo   = new THREE.BufferGeometry();
+  const cPos   = new Float32Array(cCount * 3);
+  for(let i=0;i<cCount;i++){
+    const angle = (i/cCount)*Math.PI*2;
+    const r = 0.3 + Math.random()*0.4;
+    cPos[i*3]   = Math.cos(angle)*r;
+    cPos[i*3+1] = 0.66;
+    cPos[i*3+2] = Math.sin(angle)*r*0.5;
+  }
+  cGeo.setAttribute('position', new THREE.BufferAttribute(cPos,3));
+  const cMat = new THREE.PointsMaterial({ color:0x5ac8d8, size:0.05, transparent:true, opacity:0.8 });
+  const coldPts = new THREE.Points(cGeo, cMat);
+  scene.add(coldPts);
+
+  const dir2 = new THREE.DirectionalLight(0x5ac8d8, 2);
+  dir2.position.set(0, 3, 2);
+  scene.add(dir2);
+
+  let t=0;
+  function animate(){
+    requestAnimationFrame(animate);
+    t += 0.01;
+
+    // Animate heat particles
+    const pos = hGeo.attributes.position.array;
+    for(let i=0;i<hCount;i++){
+      hVel[i].life += 0.008;
+      if(hVel[i].life > 1){
+        hVel[i].life = 0;
+        pos[i*3]   = (Math.random()-0.5)*0.6;
+        pos[i*3+1] = 0.65;
+        pos[i*3+2] = (Math.random()-0.5)*0.5;
+        hVel[i].vx = (Math.random()-.5)*0.01;
+        hVel[i].vy = 0.012+Math.random()*0.008;
+        hVel[i].vz = (Math.random()-.5)*0.008;
+      }
+      pos[i*3]   += hVel[i].vx;
+      pos[i*3+1] += hVel[i].vy;
+      pos[i*3+2] += hVel[i].vz;
+    }
+    hGeo.attributes.position.needsUpdate = true;
+
+    // Cold ring pulse
+    coldPts.rotation.y = t * 0.5;
+    patch.material.emissive.setHSL(0.52, 0.8, 0.05 + Math.sin(t*2)*0.04);
+
+    // Gentle wrist float
+    wrist.rotation.y = t * 0.15;
+    patch.rotation.y = t * 0.15;
+    coldPts.rotation.x = 0;
+
+    renderer.render(scene, camera);
+  }
+  animate();
+})();
+</script>
+</body>
+</html>
